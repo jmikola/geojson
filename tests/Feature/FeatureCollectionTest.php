@@ -10,16 +10,17 @@ use GeoJson\Feature\Feature;
 use GeoJson\Feature\FeatureCollection;
 use GeoJson\GeoJson;
 use GeoJson\Geometry\Point;
-use GeoJson\Tests\BaseGeoJsonTest;
+use GeoJson\Tests\GeoJsonTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 
 use function is_subclass_of;
 use function iterator_to_array;
 use function json_decode;
 
-class FeatureCollectionTest extends BaseGeoJsonTest
+class FeatureCollectionTest extends GeoJsonTestCase
 {
-    public function createSubjectWithExtraArguments(...$extraArgs)
+    public function createSubjectWithExtraArguments(...$extraArgs): FeatureCollection
     {
         return new FeatureCollection([], ... $extraArgs);
     }
@@ -101,10 +102,7 @@ class FeatureCollectionTest extends BaseGeoJsonTest
         $this->assertSame($expected, $collection->jsonSerialize());
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserialization($assoc): void
     {
         $json = <<<'JSON'
@@ -145,7 +143,7 @@ JSON;
         $this->assertSame([1, 1], $geometry->getCoordinates());
     }
 
-    public function provideJsonDecodeAssocOptions()
+    public static function provideJsonDecodeAssocOptions()
     {
         return [
             'assoc=true' => [true],

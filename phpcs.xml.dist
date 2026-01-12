@@ -12,15 +12,6 @@
     <file>tests</file>
 
     <rule ref="PSR12">
-
-        <!-- ********************************************** -->
-        <!-- Exclude sniffs that require newer PHP versions -->
-        <!-- ********************************************** -->
-
-        <!-- Requires PHP 8.0 -->
-        <exclude name="SlevomatCodingStandard.Classes.ModernClassNameReference.ClassNameReferencedViaFunctionCall" />
-
-
         <!-- *********************************** -->
         <!-- Exclude sniffs that cause BC breaks -->
         <!-- *********************************** -->
@@ -71,6 +62,11 @@
         <exclude name="SlevomatCodingStandard.Commenting.ForbiddenAnnotations.AnnotationForbidden" />
     </rule>
 
+    <rule ref="SlevomatCodingStandard.Namespaces.UnusedUses">
+        <properties>
+            <property name="searchAnnotations" value="true"/>
+        </properties>
+    </rule>
 
     <!-- ***************************************************** -->
     <!-- Forbid fully qualified names even for colliding names -->
@@ -118,15 +114,6 @@
     </rule>
 
     <rule ref="SlevomatCodingStandard.TypeHints.ReturnTypeHint">
-        <properties>
-            <!-- Requires PHP 8.0 -->
-            <property name="enableStaticTypeHint" value="false" />
-            <!-- Requires PHP 8.0 -->
-            <property name="enableMixedTypeHint" value="false" />
-            <!-- Requires PHP 8.0 -->
-            <property name="enableUnionTypeHint" value="false" />
-        </properties>
-
         <exclude name="SlevomatCodingStandard.TypeHints.ReturnTypeHint.MissingTraversableTypeHintSpecification" />
         <exclude name="SlevomatCodingStandard.TypeHints.ReturnTypeHint.UselessAnnotation" />
     </rule>
@@ -160,7 +147,6 @@
     </rule>
     <rule ref="SlevomatCodingStandard.TypeHints.DeclareStrictTypes">
         <properties>
-            <property name="newlinesCountBetweenOpenTagAndDeclare" type="int" value="2" />
             <property name="spacesCountAroundEqualsSign" type="int" value="0" />
         </properties>
     </rule>

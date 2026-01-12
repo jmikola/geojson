@@ -11,11 +11,10 @@ use GeoJson\GeoJson;
 use GeoJson\Geometry\Point;
 use GeoJson\JsonUnserializable;
 use JsonSerializable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-use function get_class;
-use function gettype;
-use function is_object;
+use function get_debug_type;
 use function json_decode;
 
 class GeoJsonTest extends TestCase
@@ -30,10 +29,7 @@ class GeoJsonTest extends TestCase
         $this->assertInstanceOf(JsonUnserializable::class, $this->createMock(GeoJson::class));
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserializationWithBoundingBox($assoc): void
     {
         $json = <<<'JSON'
@@ -57,10 +53,7 @@ JSON;
         $this->assertSame([-180.0, -90.0, 180.0, 90.0], $boundingBox->getBounds());
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserializationWithCrs($assoc): void
     {
         $json = <<<'JSON'
@@ -116,9 +109,7 @@ JSON;
         GeoJson::jsonUnserialize([]);
     }
 
-    /**
-     * @dataProvider provideGeoJsonTypesWithCoordinates
-     */
+    #[DataProvider('provideGeoJsonTypesWithCoordinates')]
     public function testUnserializationWithMissingCoordinates(string $type): void
     {
         $this->expectException(UnserializationException::class);
@@ -129,14 +120,11 @@ JSON;
         ]);
     }
 
-    /**
-     * @dataProvider provideInvalidCoordinates
-     *
-     * @param mixed $value
-     */
+    /** @param mixed $value */
+    #[DataProvider('provideInvalidCoordinates')]
     public function testUnserializationWithInvalidCoordinates($value): void
     {
-        $valueType = is_object($value) ? get_class($value) : gettype($value);
+        $valueType = get_debug_type($value);
 
         $this->expectException(UnserializationException::class);
         $this->expectExceptionMessage('Point expected "coordinates" property of type array, ' . $valueType . ' given');
@@ -169,7 +157,7 @@ JSON;
         ]);
     }
 
-    public function provideJsonDecodeAssocOptions()
+    public static function provideJsonDecodeAssocOptions()
     {
         return [
             'assoc=true' => [true],
@@ -177,7 +165,7 @@ JSON;
         ];
     }
 
-    public function provideGeoJsonTypesWithCoordinates()
+    public static function provideGeoJsonTypesWithCoordinates()
     {
         return [
             GeoJson::TYPE_LINE_STRING => [GeoJson::TYPE_LINE_STRING],
@@ -189,7 +177,7 @@ JSON;
         ];
     }
 
-    public function provideInvalidCoordinates()
+    public static function provideInvalidCoordinates()
     {
         return [
             'string' => ['1,1'],

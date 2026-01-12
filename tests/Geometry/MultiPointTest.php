@@ -8,14 +8,15 @@ use GeoJson\GeoJson;
 use GeoJson\Geometry\Geometry;
 use GeoJson\Geometry\MultiPoint;
 use GeoJson\Geometry\Point;
-use GeoJson\Tests\BaseGeoJsonTest;
+use GeoJson\Tests\GeoJsonTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function is_subclass_of;
 use function json_decode;
 
-class MultiPointTest extends BaseGeoJsonTest
+class MultiPointTest extends GeoJsonTestCase
 {
-    public function createSubjectWithExtraArguments(...$extraArgs)
+    public function createSubjectWithExtraArguments(...$extraArgs): MultiPoint
     {
         return new MultiPoint([], ... $extraArgs);
     }
@@ -55,10 +56,7 @@ class MultiPointTest extends BaseGeoJsonTest
         $this->assertSame($expected, $multiPoint->jsonSerialize());
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserialization($assoc): void
     {
         $json = <<<'JSON'
@@ -81,7 +79,7 @@ JSON;
         $this->assertSame($expectedCoordinates, $multiPoint->getCoordinates());
     }
 
-    public function provideJsonDecodeAssocOptions()
+    public static function provideJsonDecodeAssocOptions()
     {
         return [
             'assoc=true' => [true],

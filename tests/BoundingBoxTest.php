@@ -8,10 +8,10 @@ use GeoJson\BoundingBox;
 use GeoJson\Exception\InvalidArgumentException;
 use GeoJson\Exception\UnserializationException;
 use GeoJson\JsonUnserializable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-use function func_get_args;
 use function json_decode;
 
 class BoundingBoxTest extends TestCase
@@ -42,22 +42,20 @@ class BoundingBoxTest extends TestCase
         new BoundingBox([0, 0, 1, 1, 2]);
     }
 
-    /**
-     * @dataProvider provideBoundsWithInvalidTypes
-     */
-    public function testConstructorShouldRequireIntegerOrFloatValues(): void
+    #[DataProvider('provideBoundsWithInvalidTypes')]
+    public function testConstructorShouldRequireIntegerOrFloatValues(array $bounds): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('BoundingBox values must be integers or floats');
-        new BoundingBox(func_get_args());
+        new BoundingBox($bounds);
     }
 
-    public function provideBoundsWithInvalidTypes()
+    public static function provideBoundsWithInvalidTypes()
     {
         return [
-            'strings' => ['0', '0.0', '1', '1.0'],
-            'objects' => [new stdClass(), new stdClass(), new stdClass(), new stdClass()],
-            'arrays' => [[], [], [], []],
+            'strings' => [['0', '0.0', '1', '1.0']],
+            'objects' => [[new stdClass(), new stdClass(), new stdClass(), new stdClass()]],
+            'arrays' => [[[], [], [], []]],
         ];
     }
 
@@ -78,10 +76,7 @@ class BoundingBoxTest extends TestCase
         $this->assertSame($bounds, $boundingBox->jsonSerialize());
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserialization($assoc): void
     {
         $json = '[-180.0, -90.0, 180.0, 90.0]';
@@ -93,7 +88,7 @@ class BoundingBoxTest extends TestCase
         $this->assertSame([-180.0, -90.0, 180.0, 90.0], $boundingBox->getBounds());
     }
 
-    public function provideJsonDecodeAssocOptions()
+    public static function provideJsonDecodeAssocOptions()
     {
         return [
             'assoc=true' => [true],
@@ -101,9 +96,7 @@ class BoundingBoxTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider provideInvalidUnserializationValues
-     */
+    #[DataProvider('provideInvalidUnserializationValues')]
     public function testUnserializationShouldRequireArray($value): void
     {
         $this->expectException(UnserializationException::class);
@@ -112,7 +105,7 @@ class BoundingBoxTest extends TestCase
         BoundingBox::jsonUnserialize($value);
     }
 
-    public function provideInvalidUnserializationValues()
+    public static function provideInvalidUnserializationValues()
     {
         return [
             [null],

@@ -8,14 +8,15 @@ use GeoJson\GeoJson;
 use GeoJson\Geometry\Geometry;
 use GeoJson\Geometry\MultiPolygon;
 use GeoJson\Geometry\Polygon;
-use GeoJson\Tests\BaseGeoJsonTest;
+use GeoJson\Tests\GeoJsonTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function is_subclass_of;
 use function json_decode;
 
-class MultiPolygonTest extends BaseGeoJsonTest
+class MultiPolygonTest extends GeoJsonTestCase
 {
-    public function createSubjectWithExtraArguments(...$extraArgs)
+    public function createSubjectWithExtraArguments(...$extraArgs): MultiPolygon
     {
         return new MultiPolygon([], ... $extraArgs);
     }
@@ -59,10 +60,7 @@ class MultiPolygonTest extends BaseGeoJsonTest
         $this->assertSame($expected, $multiPolygon->jsonSerialize());
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserialization($assoc): void
     {
         $json = <<<'JSON'
@@ -88,7 +86,7 @@ JSON;
         $this->assertSame($expectedCoordinates, $multiPolygon->getCoordinates());
     }
 
-    public function provideJsonDecodeAssocOptions()
+    public static function provideJsonDecodeAssocOptions()
     {
         return [
             'assoc=true' => [true],

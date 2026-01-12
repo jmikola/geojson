@@ -8,14 +8,15 @@ use GeoJson\Exception\InvalidArgumentException;
 use GeoJson\GeoJson;
 use GeoJson\Geometry\LineString;
 use GeoJson\Geometry\MultiPoint;
-use GeoJson\Tests\BaseGeoJsonTest;
+use GeoJson\Tests\GeoJsonTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function is_subclass_of;
 use function json_decode;
 
-class LineStringTest extends BaseGeoJsonTest
+class LineStringTest extends GeoJsonTestCase
 {
-    public function createSubjectWithExtraArguments(...$extraArgs)
+    public function createSubjectWithExtraArguments(...$extraArgs): LineString
     {
         return new LineString(
             [[1, 1], [2, 2]],
@@ -51,10 +52,7 @@ class LineStringTest extends BaseGeoJsonTest
         $this->assertSame($expected, $lineString->jsonSerialize());
     }
 
-    /**
-     * @dataProvider provideJsonDecodeAssocOptions
-     * @group functional
-     */
+    #[DataProvider('provideJsonDecodeAssocOptions')]
     public function testUnserialization($assoc): void
     {
         $json = <<<'JSON'
@@ -77,7 +75,7 @@ JSON;
         $this->assertSame($expectedCoordinates, $lineString->getCoordinates());
     }
 
-    public function provideJsonDecodeAssocOptions()
+    public static function provideJsonDecodeAssocOptions()
     {
         return [
             'assoc=true' => [true],
